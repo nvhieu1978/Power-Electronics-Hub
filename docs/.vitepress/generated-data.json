@@ -1,0 +1,160 @@
+{
+  "generatedAt": "2026-11-25T06:24:49.418Z",
+  "totalArticles": 3,
+  "topics": [
+    {
+      "id": "01-linear-power",
+      "title": "Nguồn Tuyến Tính & AC/DC",
+      "shortTitle": "Nguồn tuyến tính",
+      "description": "Biến áp sắt từ 50/60Hz, mạch chỉnh lưu, lọc tụ và các tầng ổn áp tuyến tính (Zener, 78xx/79xx, LM317, LDO).",
+      "icon": "⚡",
+      "accent": "#1D4ED8",
+      "link": "/topics/01-linear-power/",
+      "articles": [
+        {
+          "title": "Phân tích kỹ thuật: Nguồn tuyến tính biến áp sắt từ 50/60Hz và các tầng ổn áp DC",
+          "description": "Phân tích nguyên lý, tính toán điện áp và giới hạn nhiệt khi chuyển đổi lưới 220VAC sang các mức 5VDC, ±12VDC và 600VDC, đi qua năm thế hệ ổn áp từ diode Zener đến IC LDO tích hợp ...",
+          "link": "/topics/01-linear-power/phan-tich-ky-thuat-nguon-tuyen-tinh-bien-ap-sat-tu-50-60hz-va-cac-tang-on-ap-dc",
+          "publicUrl": "/topics/01-linear-power/ph_n_t_ch_k_thu_t_ngu_n_tuy_n_t_nh_bi_n_p_s_t_t_50_60hz_v_c_c_t_ng_n_p_dc.html",
+          "filename": "ph_n_t_ch_k_thu_t_ngu_n_tuy_n_t_nh_bi_n_p_s_t_t_50_60hz_v_c_c_t_ng_n_p_dc.html",
+          "sizeKB": 636,
+          "typeKey": "article",
+          "typeLabel": "Phân tích kỹ thuật",
+          "headings": [
+            "Nguồn tuyến tính biến áp sắt từ 50/60Hz: Từ chỉnh lưu 220VAC đến LDO có điều khiển",
+            "Cách ly & sạch nhiễu EMI",
+            "Nút thắt nằm ở Dropout & Nhiệt",
+            "600VDC vượt giới hạn IC thường",
+            "Biến áp sắt từ 50/60Hz và bài toán chỉnh lưu 220VAC",
+            "Các đường nguồn thấp áp: 5VDC, +12VDC và −12VDC"
+          ],
+          "updatedAt": "2026-11-22"
+        }
+      ]
+    },
+    {
+      "id": "02-smps-buck",
+      "title": "Nguồn Xung & Chuyển Mạch (SMPS)",
+      "shortTitle": "Nguồn xung SMPS",
+      "description": "Bộ biến đổi DC-DC (Buck, Boost, Buck-Boost, Flyback), thiết kế cuộn cảm, vòng hồi tiếp và tính toán linh kiện.",
+      "icon": "🔌",
+      "accent": "#0284C7",
+      "link": "/topics/02-smps-buck/",
+      "articles": [
+        {
+          "title": "CJ92340 — Công cụ tính toán & lựa chọn linh kiện Buck Converter",
+          "description": "Mô hình thiết kế nguồn hạ áp đồng bộ dựa trên datasheet kỹ thuật CJ92340 (JSCJ): kiểm tra biên an toàn đóng cắt, chọn cuộn cảm, tụ lọc, mạng hồi tiếp E96 1% và đánh giá tổn hao nhi...",
+          "link": "/topics/02-smps-buck/cj92340-cong-cu-tinh-toan-lua-chon-linh-kien-buck-converter",
+          "publicUrl": "/topics/02-smps-buck/C%C3%B4ng_c%E1%BB%A5_t%C3%ADnh_to%C3%A1n_Buck_Converter_CJ92340.html",
+          "filename": "Công_cụ_tính_toán_Buck_Converter_CJ92340.html",
+          "sizeKB": 103,
+          "typeKey": "tool",
+          "typeLabel": "Công cụ tính toán",
+          "headings": [
+            "CJ92340 Công cụ tính toán & lựa chọn linh kiện Buck",
+            "1. Thông số nguồn đầu vào",
+            "Thông số IC CJ92340 trích xuất",
+            "2. Sơ đồ mạch tham khảo & giá trị linh kiện tức thời",
+            "3. Kiểm tra chế độ hoạt động (Operating Check)",
+            "4. Tính toán & lựa chọn linh kiện"
+          ],
+          "updatedAt": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "id": "03-power-semi",
+      "title": "Bán Dẫn & Linh Kiện Công Suất",
+      "shortTitle": "Bán dẫn công suất",
+      "description": "Vật lý bán dẫn, MOSFET, IGBT, SiC/GaN, vùng làm việc an toàn (SOA), đóng gói, tản nhiệt và độ tin cậy.",
+      "icon": "🔬",
+      "accent": "#D97706",
+      "link": "/topics/03-power-semi/",
+      "articles": [
+        {
+          "title": "Bán Dẫn Công Suất — Vật Lý, Đóng Gói, Độ Tin Cậy & Ứng Dụng",
+          "description": "Tài liệu phân tích trực quan dành cho kỹ sư điện tử công suất, thiết kế mạch và kỹ sư đóng gói chip. Hệ thống hóa từ nguyên lý tiếp giáp pn, sự dịch chuyển sang vật liệu Wide-Bandg...",
+          "link": "/topics/03-power-semi/ban-dan-cong-suat-vat-ly-dong-goi-do-tin-cay-ung-dung",
+          "publicUrl": "/topics/03-power-semi/C%E1%BB%95ng_tra_c%E1%BB%A9u___T%C6%B0%C6%A1ng_t%C3%A1c_B%C3%A1n_d%E1%BA%ABn_C%C3%B4ng_su%E1%BA%A5t_(Giao_di%E1%BB%87n_S%C3%A1ng.html",
+          "filename": "Cổng_tra_cứu___Tương_tác_Bán_dẫn_Công_suất_(Giao_diện_Sáng.html",
+          "sizeKB": 179,
+          "typeKey": "interactive",
+          "typeLabel": "Tra cứu tương tác",
+          "headings": [
+            "Linh Kiện Bán Dẫn Công Suất : Vật Lý, Đóng Gói, Độ Tin Cậy & Ứng Dụng",
+            "Cấu trúc bán dẫn công suất & Bước nhảy từ Silicon sang SiC / GaN",
+            "Sơ đồ mặt cắt cấu trúc linh kiện tương tác",
+            "So sánh vật liệu: Si vs. 4H-SiC vs. GaN",
+            "Bộ lọc & Ma trận lựa chọn linh kiện công suất",
+            "Sơ đồ phân rã cấu trúc Module & Đặc tính vật liệu nền DBC"
+          ],
+          "updatedAt": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": "04-calc-tools",
+      "title": "Công Cụ Tính Toán & Tra Cứu",
+      "shortTitle": "Công cụ tính toán",
+      "description": "Các bảng tính tương tác, công cụ chọn linh kiện, tính toán tản nhiệt và mô phỏng thông số mạch.",
+      "icon": "🧮",
+      "accent": "#059669",
+      "link": "/topics/04-calc-tools/",
+      "articles": []
+    }
+  ],
+  "sidebar": [
+    {
+      "text": "⚡ Nguồn tuyến tính",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Tổng quan chuyên đề",
+          "link": "/topics/01-linear-power/"
+        },
+        {
+          "text": "Phân tích kỹ thuật: Nguồn tuyến tính biến áp sắt từ 50/60Hz và các tầng ổn áp DC",
+          "link": "/topics/01-linear-power/phan-tich-ky-thuat-nguon-tuyen-tinh-bien-ap-sat-tu-50-60hz-va-cac-tang-on-ap-dc"
+        }
+      ]
+    },
+    {
+      "text": "🔌 Nguồn xung SMPS",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Tổng quan chuyên đề",
+          "link": "/topics/02-smps-buck/"
+        },
+        {
+          "text": "CJ92340 — Công cụ tính toán & lựa chọn linh kiện Buck Converter",
+          "link": "/topics/02-smps-buck/cj92340-cong-cu-tinh-toan-lua-chon-linh-kien-buck-converter"
+        }
+      ]
+    },
+    {
+      "text": "🔬 Bán dẫn công suất",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Tổng quan chuyên đề",
+          "link": "/topics/03-power-semi/"
+        },
+        {
+          "text": "Bán Dẫn Công Suất — Vật Lý, Đóng Gói, Độ Tin Cậy & Ứng Dụng",
+          "link": "/topics/03-power-semi/ban-dan-cong-suat-vat-ly-dong-goi-do-tin-cay-ung-dung"
+        }
+      ]
+    },
+    {
+      "text": "🧮 Công cụ tính toán",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Tổng quan chuyên đề",
+          "link": "/topics/04-calc-tools/"
+        }
+      ]
+    }
+  ]
+}

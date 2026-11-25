@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>CJ92340 — Công cụ tính toán &amp; lựa chọn linh kiện Buck Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Shared semantic & layout tokens */
+      --positive: #198038;
+      --positive-surface: #defbe6;
+      --warning: #8e5200;
+      --warning-accent: #d18200;
+      --warning-surface: #fcf4d6;
+      --error-surface: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Type scale for Focused Tool */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Masthead / Header */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .title-block {
+      max-width: 65ch;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .tag-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .headline {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    /* Preset strip */
+    .preset-strip {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons (Carbon style) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      cursor: pointer;
+      font-weight: 400;
+      font-size: var(--body-size);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-bottom: var(--field-rule);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn-preset {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .btn-preset:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn-preset.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Main Asymmetric Two-Column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .sidebar-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .output-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Flat gray layers (Carbon #1) */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer-nested {
+      background-color: var(--surface-container-high);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .panel-white {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .section-title strong {
+      font-weight: 600;
+    }
+    .sub-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    /* Form Controls */
+    .input-group {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .field-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .input-box {
+      width: 100%;
+      height: 44px;
+      padding: 0 var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .input-box:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .input-box:disabled {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+      border-bottom-style: dashed;
+    }
+    .input-box.is-invalid {
+      border-bottom: 2px solid var(--error);
+      background-color: var(--error-surface);
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+    .field-error-text {
+      font-size: 0.75rem;
+      color: var(--error);
+      font-weight: 500;
+      display: none;
+    }
+    .field-error-text.is-visible {
+      display: block;
+    }
+
+    /* Slider + number sync row */
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .range-input {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Checkbox row */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 36px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Notification strips (Carbon 3px left bar) */
+    .notify-strip {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .notify-strip.is-error {
+      background-color: var(--error-surface);
+      border-left-color: var(--error);
+    }
+    .notify-strip.is-warning {
+      background-color: var(--warning-surface);
+      border-left-color: var(--warning-accent);
+    }
+    .notify-strip.is-success {
+      background-color: var(--positive-surface);
+      border-left-color: var(--positive);
+    }
+    .notify-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .notify-strip.is-error .notify-title { color: var(--error); }
+    .notify-strip.is-warning .notify-title { color: var(--warning); }
+    .notify-strip.is-success .notify-title { color: var(--positive); }
+    .notify-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Key-figure Verdict Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Status Pill */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+    .status-ok {
+      background-color: var(--positive-surface);
+      color: var(--positive);
+    }
+    .status-warn {
+      background-color: var(--warning-surface);
+      color: var(--warning);
+    }
+    .status-err {
+      background-color: var(--error-surface);
+      color: var(--error);
+    }
+
+    /* Adaptive 2-col Card Grid for Component Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .comp-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .spec-list {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding: var(--space-xs) 0;
+      border-top: var(--rule);
+      font-size: 0.875rem;
+    }
+    .spec-row:first-child {
+      border-top: 0;
+    }
+    .spec-key {
+      color: var(--on-surface-variant);
+    }
+    .spec-val {
+      font-family: var(--font-label);
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: right;
+    }
+    .spec-val.is-highlight {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .note-box {
+      background-color: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+
+    /* Operating check table / metrics */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .op-item {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .op-val {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: var(--on-surface);
+    }
+
+    /* Live SVG Schematic */
+    .schematic-wrap {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .schematic-svg {
+      width: 100%;
+      min-width: 620px;
+      height: auto;
+      display: block;
+    }
+
+    /* Thermal & Loss section */
+    .thermal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .loss-bar-track {
+      width: 100%;
+      height: 24px;
+      background-color: var(--surface-container-high);
+      display: flex;
+      gap: 1px;
+      overflow: hidden;
+    }
+    .loss-seg {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .seg-hs { background-color: var(--data-1); }
+    .seg-ls { background-color: var(--data-2); }
+    .seg-sw { background-color: var(--data-3); }
+    .seg-q  { background-color: var(--data-context); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      margin-top: var(--space-xs);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Thermal Gauge Meter */
+    .thermal-meter-wrap {
+      display: grid;
+      gap: var(--space-xs);
+      margin: var(--space-sm) 0;
+    }
+    .thermal-track {
+      position: relative;
+      height: 16px;
+      background-color: var(--surface-container-high);
+      display: grid;
+      grid-template-columns: 53.125% 31.25% 15.625%;
+    }
+    .zone-green { background-color: var(--positive-surface); border-right: 1px solid var(--outline); }
+    .zone-amber { background-color: var(--warning-surface); border-right: 1px solid var(--outline); }
+    .zone-red   { background-color: var(--error-surface); }
+
+    .thermal-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 4px;
+      background-color: var(--on-surface);
+      transform: translateX(-50%);
+      transition: left var(--dur-short) var(--ease-out);
+    }
+    .thermal-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .thermal-advisory {
+      padding: var(--space-md);
+      border-left: 4px solid var(--positive);
+      background-color: var(--positive-surface);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .thermal-advisory.level-green {
+      border-left-color: var(--positive);
+      background-color: var(--positive-surface);
+    }
+    .thermal-advisory.level-yellow {
+      border-left-color: var(--warning-accent);
+      background-color: var(--warning-surface);
+    }
+    .thermal-advisory.level-red {
+      border-left-color: var(--error);
+      background-color: var(--error-surface);
+    }
+    .thermal-advisory-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+    .thermal-advisory.level-green .thermal-advisory-title { color: var(--positive); }
+    .thermal-advisory.level-yellow .thermal-advisory-title { color: var(--warning); }
+    .thermal-advisory.level-red .thermal-advisory-title { color: var(--error); }
+
+    /* Tables (Carbon zebra) */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    table.carbon-table .num {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.carbon-table .code-cell {
+      font-family: var(--font-label);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Action toolbar */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .copy-feedback {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--positive);
+      font-weight: 500;
+      min-height: 1.25em;
+    }
+
+    /* Accordion (Formulas & Datasheet Reference) */
+    .accordion-item {
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      background-color: var(--surface-container);
+    }
+    .accordion-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-md);
+      background: transparent;
+      border: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+      color: var(--on-surface);
+      text-align: left;
+      font-weight: 600;
+      font-size: var(--subhead-size);
+    }
+    .accordion-trigger:hover {
+      background-color: var(--surface-container-high);
+    }
+    .accordion-icon {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .accordion-trigger[aria-expanded="true"] .accordion-icon {
+      transform: rotate(45deg);
+    }
+    .accordion-panel {
+      padding: 0 var(--space-md) var(--space-md) var(--space-md);
+      display: none;
+    }
+    .accordion-panel.is-open {
+      display: block;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+    .formula-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .formula-math {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      background-color: var(--surface-container);
+      padding: var(--space-sm);
+      border-left: 2px solid var(--primary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Footer */
+    .footer-note {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .thermal-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .field-row-3,
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+      .kpi-value {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="title-block">
+          <div class="eyebrow-row">
+            <span class="tag">Synchronous Buck · ESOP8</span>
+            <span class="tag tag-neutral">4.5V–30V · 4A · 350kHz COT</span>
+          </div>
+          <h1 class="headline"><strong>CJ92340</strong> Công cụ tính toán &amp; lựa chọn linh kiện Buck</h1>
+          <p class="subtitle">
+            Mô hình thiết kế nguồn hạ áp đồng bộ dựa trên datasheet kỹ thuật CJ92340 (JSCJ): kiểm tra biên an toàn đóng cắt, chọn cuộn cảm, tụ lọc, mạng hồi tiếp E96 1% và đánh giá tổn hao nhiệt thực tế.
+          </p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="btn-reset" onclick="handleReset(this)">Khôi phục mặc định</button>
+        </div>
+      </div>
+
+      <div class="preset-strip">
+        <span class="mono-label">Cấu hình mẫu theo Datasheet (Bảng 1 &amp; Mục 9.1)</span>
+        <div class="preset-row" id="preset-buttons">
+          <button type="button" class="btn btn-preset is-active" data-preset="5v" onclick="applyPreset('5v')">5.0V / 4A (Mặc định)</button>
+          <button type="button" class="btn btn-preset" data-preset="3v3" onclick="applyPreset('3v3')">3.3V / 4A</button>
+          <button type="button" class="btn btn-preset" data-preset="2v5" onclick="applyPreset('2v5')">2.5V / 4A</button>
+          <button type="button" class="btn btn-preset" data-preset="1v8" onclick="applyPreset('1v8')">1.8V / 4A</button>
+          <button type="button" class="btn btn-preset" data-preset="1v2" onclick="applyPreset('1v2')">1.2V / 4A</button>
+          <button type="button" class="btn btn-preset" data-preset="0v8" onclick="applyPreset('0v8')">0.8V / 4A</button>
+          <button type="button" class="btn btn-preset" data-preset="24v_5v" onclick="applyPreset('24v_5v')">24V → 5V / 3A</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Inputs + Extracted Constants -->
+      <aside class="sidebar-col" aria-label="Thông số đầu vào và đặc tính IC">
+        <section class="layer">
+          <div class="section-head">
+            <h2 class="section-title"><strong>1.</strong> Thông số nguồn đầu vào</h2>
+            <span class="mono-label">Real-time</span>
+          </div>
+
+          <div class="input-group">
+            <div class="field-row-3">
+              <div class="field">
+                <label class="field-label" for="inp-vin-min">
+                  <span>Vin_min</span>
+                  <span class="field-unit">V</span>
+                </label>
+                <input class="input-box" type="number" id="inp-vin-min" step="0.1" min="1" max="35" value="8" oninput="onParamInput()">
+                <span class="field-error-text" id="err-vin-min"></span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inp-vin-nom">
+                  <span>Vin_nom</span>
+                  <span class="field-unit">V</span>
+                </label>
+                <input class="input-box" type="number" id="inp-vin-nom" step="0.1" min="1" max="35" value="12" oninput="onParamInput()">
+                <span class="field-error-text" id="err-vin-nom"></span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inp-vin-max">
+                  <span>Vin_max</span>
+                  <span class="field-unit">V</span>
+                </label>
+                <input class="input-box" type="number" id="inp-vin-max" step="0.1" min="1" max="35" value="24" oninput="onParamInput()">
+                <span class="field-error-text" id="err-vin-max"></span>
+              </div>
+            </div>
+            <span class="field-hint">Dải hoạt động khuyến nghị CJ92340: 4.5 V – 30.0 V (UVLO bật 4.28 V / ngắt 3.9 V).</span>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label class="field-label" for="inp-vout">
+                  <span>Điện áp ra Vout</span>
+                  <span class="field-unit">V</span>
+                </label>
+                <input class="input-box" type="number" id="inp-vout" step="0.05" min="0.5" max="30" value="5" oninput="onParamInput()">
+                <span class="field-hint">0.8 V – min(0.98×Vin_min, 25 V)</span>
+                <span class="field-error-text" id="err-vout"></span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inp-iout">
+                  <span>Dòng tải Iout_max</span>
+                  <span class="field-unit">A</span>
+                </label>
+                <input class="input-box" type="number" id="inp-iout" step="0.1" min="0.1" max="6" value="4" oninput="onParamInput()">
+                <span class="field-hint">Liên tục tối đa: 4.0 A</span>
+                <span class="field-error-text" id="err-iout"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inp-fsw">
+                <span>Tần số chuyển mạch f_sw</span>
+                <span class="field-unit">kHz</span>
+              </label>
+              <input class="input-box" type="number" id="inp-fsw" step="10" min="100" max="1000" value="350" disabled oninput="onParamInput()">
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-lock-fsw" checked onchange="toggleFswLock()">
+                <span>Khóa theo tần số cố định của IC (350 kHz)</span>
+              </label>
+              <span class="field-error-text" id="err-fsw"></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inp-kind">
+                <span>Hệ số gợn dòng cuộn cảm K_ind (ΔI_L / Iout)</span>
+                <span class="field-unit">%</span>
+              </label>
+              <div class="slider-pair">
+                <input class="range-input" type="range" id="sld-kind" min="15" max="60" step="1" value="30" oninput="syncKindFromSlider(this.value)">
+                <input class="input-box" type="number" id="inp-kind" min="10" max="80" step="1" value="30" oninput="syncKindFromNumber(this.value)">
+              </div>
+              <span class="field-hint">Khuyến nghị kỹ thuật: 20%–40% (Datasheet Mục 9.3 cho phép 30%–60%).</span>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label class="field-label" for="inp-dvout">
+                  <span>Gợn áp ra tối đa ΔV_out</span>
+                  <span class="field-unit">mV</span>
+                </label>
+                <input class="input-box" type="number" id="inp-dvout" step="5" min="5" max="500" value="50" oninput="onParamInput()">
+                <span class="field-hint">Độ gợn đỉnh-đỉnh cho phép</span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inp-dvin">
+                  <span>Gợn áp vào ΔV_in</span>
+                  <span class="field-unit">mV</span>
+                </label>
+                <input class="input-box" type="number" id="inp-dvin" step="10" min="20" max="1000" value="200" oninput="onParamInput()">
+                <span class="field-hint">Dùng tính tụ Cin tối thiểu</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inp-ta">
+                <span>Nhiệt độ môi trường tối đa T_a</span>
+                <span class="field-unit">°C</span>
+              </label>
+              <div class="slider-pair">
+                <input class="range-input" type="range" id="sld-ta" min="0" max="85" step="1" value="40" oninput="syncTaFromSlider(this.value)">
+                <input class="input-box" type="number" id="inp-ta" min="-40" max="125" step="1" value="40" oninput="syncTaFromNumber(this.value)">
+              </div>
+              <span class="field-hint">Mặc định công nghiệp: 40 °C (Dải IC: -40 ~ 125 °C).</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Datasheet Extracted Constants -->
+        <section class="layer">
+          <div class="section-head">
+            <h2 class="sub-title">Thông số IC CJ92340 trích xuất</h2>
+            <span class="mono-label">Datasheet</span>
+          </div>
+          <ul class="spec-list">
+            <li class="spec-row">
+              <span class="spec-key">Kiến trúc</span>
+              <span class="spec-val">Synchronous Buck (COT)</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">R_DS(on) HS / LS</span>
+              <span class="spec-val">85 mΩ / 55 mΩ</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">Điện áp tham chiếu V_FB</span>
+              <span class="spec-val">0.798 V (786–810 mV)</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">Tần số nội f_sw</span>
+              <span class="spec-val">350 kHz</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">t_on_min / t_off_min</span>
+              <span class="spec-val">60 ns / 150 ns</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">D_max tối đa</span>
+              <span class="spec-val">98%</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">Giới hạn dòng đáy I_valley</span>
+              <span class="spec-val">4.5 A (typ)</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">Dòng tĩnh I_Q / Soft-start</span>
+              <span class="spec-val">185 µA / 2.4 ms</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">Trở nhiệt R_θJA (Demo 2L)</span>
+              <span class="spec-val">45 °C/W</span>
+            </li>
+            <li class="spec-row">
+              <span class="spec-key">T_Jmax / Ngắt nhiệt OTP</span>
+              <span class="spec-val">150 °C / 160 °C</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Right Column: Verdict, Operating Check, Component Selection, Thermal, BOM -->
+      <div class="output-col">
+        <!-- Dynamic Validation Alert Banner -->
+        <div id="validation-banner" class="notify-strip is-success" role="status" aria-live="polite">
+          <div class="notify-title" id="validation-title">Thông số hợp lệ theo giới hạn khuyến nghị CJ92340</div>
+          <ul class="notify-list" id="validation-list" style="display: none;"></ul>
+        </div>
+
+        <!-- Lead with the Verdict: 4 Key-Figure Tiles -->
+        <section aria-label="Kết quả tóm tắt thiết kế">
+          <div class="kpi-grid">
+            <div class="kpi-tile key-tile">
+              <span class="mono-label">Kết luận chế độ</span>
+              <div class="kpi-value" id="kpi-status">ĐẠT CHUẨN</div>
+              <span class="kpi-sub" id="kpi-status-sub">t_on_min &amp; D_max trong vùng an toàn</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">Cuộn cảm L1 chọn</span>
+              <div class="kpi-value" id="kpi-inductor">10 µH</div>
+              <span class="kpi-sub" id="kpi-inductor-sub">I_peak 4.43 A · I_sat ≥ 5.54 A</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">Cầu chia áp E96 (1%)</span>
+              <div class="kpi-value" id="kpi-fb">147k / 28.0k</div>
+              <span class="kpi-sub" id="kpi-fb-sub">Vout thực: 4.988 V (-0.25%)</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="mono-label">Nhiệt độ mối nối T_j</span>
+              <div class="kpi-value" id="kpi-tj">103.5 °C</div>
+              <span class="kpi-sub" id="kpi-tj-sub">P_diss: 1.41 W (T_a = 40 °C)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Annotated Application Schematic -->
+        <section class="panel-white" aria-label="Sơ đồ mạch ứng dụng cập nhật trực tiếp">
+          <div class="section-head">
+            <h2 class="section-title"><strong>2.</strong> Sơ đồ mạch tham khảo &amp; giá trị linh kiện tức thời</h2>
+            <span class="mono-label">ESOP8 Pinout</span>
+          </div>
+          <div class="schematic-wrap">
+            <svg class="schematic-svg" viewBox="0 0 860 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ nguyên lý mạch Buck CJ92340 với các giá trị linh kiện tính toán tự động">
+              <!-- Ground & Rail buses -->
+              <line x1="28" y1="68" x2="230" y2="68" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="390" y1="68" x2="825" y2="68" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="28" y1="232" x2="825" y2="232" stroke="var(--outline)" stroke-width="1.5"/>
+
+              <!-- VIN label -->
+              <text x="28" y="54" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" id="svg-vin">VIN: 12.0V</text>
+              <text x="28" y="250" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="12">GND</text>
+
+              <!-- Cin branch -->
+              <line x1="95" y1="68" x2="95" y2="128" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="81" y1="128" x2="109" y2="128" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="81" y1="138" x2="109" y2="138" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="95" y1="138" x2="95" y2="232" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="115" y="128" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">Cin</text>
+              <text x="115" y="143" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11" id="svg-cin">2x10µF+100nF</text>
+
+              <!-- R5 (EN pull-up) -->
+              <line x1="185" y1="68" x2="185" y2="108" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <rect x="178" y="108" width="14" height="34" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="185" y1="142" x2="185" y2="164" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="185" y1="164" x2="230" y2="164" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="198" y="124" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">R5</text>
+              <text x="198" y="138" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11" id="svg-ren">300kΩ</text>
+
+              <!-- IC CJ92340 Box -->
+              <rect x="230" y="48" width="160" height="164" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="310" y="118" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, monospace" font-size="16" font-weight="600">CJ92340</text>
+              <text x="310" y="137" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">ESOP8 (Pin 9 EP→GND)</text>
+
+              <!-- Pin labels inside IC -->
+              <text x="238" y="72" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">2: VIN</text>
+              <text x="238" y="168" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">3: EN</text>
+              <text x="382" y="72" text-anchor="end" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">SW :8</text>
+              <text x="382" y="106" text-anchor="end" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">BST :1</text>
+              <text x="382" y="168" text-anchor="end" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">FB :5</text>
+              <text x="310" y="204" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11">7,9: GND</text>
+              <line x1="310" y1="212" x2="310" y2="232" stroke="var(--on-surface)" stroke-width="1.5"/>
+
+              <!-- Bootstrap C4 between BST(1) and SW(8) -->
+              <polyline points="390,102 442,102 442,90" fill="none" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="431" y1="90" x2="453" y2="90" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="431" y1="82" x2="453" y2="82" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="442" y1="82" x2="442" y2="68" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="442" cy="68" r="3" fill="var(--on-surface)"/>
+              <text x="458" y="92" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" id="svg-cboot">C4: 100nF</text>
+
+              <!-- Inductor L1 -->
+              <rect x="470" y="56" width="94" height="24" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="517" y="72" text-anchor="middle" fill="var(--on-primary-container)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" id="svg-l1">L1: 10 µH</text>
+
+              <!-- Cout branch -->
+              <line x1="615" y1="68" x2="615" y2="128" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="615" cy="68" r="3" fill="var(--on-surface)"/>
+              <line x1="601" y1="128" x2="629" y2="128" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="601" y1="138" x2="629" y2="138" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="615" y1="138" x2="615" y2="232" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="635" y="128" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">Cout</text>
+              <text x="635" y="143" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11" id="svg-cout">≥ 44 µF</text>
+
+              <!-- Feedback divider R1, R2, C3(Cff) -->
+              <line x1="720" y1="68" x2="720" y2="96" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="720" cy="68" r="3" fill="var(--on-surface)"/>
+              <rect x="713" y="96" width="14" height="38" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="720" y1="134" x2="720" y2="164" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <!-- Cff parallel to R1 -->
+              <polyline points="720,84 762,84 762,110" fill="none" stroke="var(--outline)" stroke-width="1.2"/>
+              <line x1="754" y1="110" x2="770" y2="110" stroke="var(--outline)" stroke-width="2"/>
+              <line x1="754" y1="118" x2="770" y2="118" stroke="var(--outline)" stroke-width="2"/>
+              <polyline points="762,118 762,146 720,146" fill="none" stroke="var(--outline)" stroke-width="1.2"/>
+              <text x="774" y="118" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="10.5" id="svg-cff">C3: 200pF</text>
+
+              <!-- FB tap -->
+              <circle cx="720" cy="164" r="3" fill="var(--primary)"/>
+              <polyline points="720,164 390,164" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- R2 -->
+              <line x1="720" y1="164" x2="720" y2="176" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <rect x="713" y="176" width="14" height="36" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="720" y1="212" x2="720" y2="232" stroke="var(--on-surface)" stroke-width="1.5"/>
+
+              <text x="733" y="118" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" id="svg-r1">R1: 147kΩ</text>
+              <text x="733" y="198" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" id="svg-r2">R2: 28.0kΩ</text>
+
+              <!-- VOUT label -->
+              <text x="825" y="54" text-anchor="end" fill="var(--primary)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" id="svg-vout">VOUT: 5.00V / 4.0A</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Section 3: Operating Check -->
+        <section class="layer" aria-label="Kiểm tra chế độ hoạt động">
+          <div class="section-head">
+            <h2 class="section-title"><strong>3.</strong> Kiểm tra chế độ hoạt động (Operating Check)</h2>
+            <span class="mono-label">Duty · t_on_min · CCM/DCM</span>
+          </div>
+
+          <div class="op-grid">
+            <div class="op-item">
+              <span class="mono-label">D_min (tại Vin_max)</span>
+              <div class="op-val" id="op-dmin">20.8%</div>
+              <span class="field-hint" id="op-ton-detail">t_on = 595 ns ≥ 60 ns</span>
+            </div>
+            <div class="op-item">
+              <span class="mono-label">D_nom (tại Vin_nom)</span>
+              <div class="op-val" id="op-dnom">41.7%</div>
+              <span class="field-hint" id="op-tsw-detail">T_sw = 2857 ns</span>
+            </div>
+            <div class="op-item">
+              <span class="mono-label">D_max (tại Vin_min)</span>
+              <div class="op-val" id="op-dmax">62.5%</div>
+              <span class="field-hint" id="op-toff-detail">t_off = 1071 ns ≥ 150 ns</span>
+            </div>
+            <div class="op-item">
+              <span class="mono-label">Dòng ranh giới CCM/DCM</span>
+              <div class="op-val" id="op-icrit">0.43 A</div>
+              <span class="field-hint" id="op-icrit-detail">I_crit = ΔI_L / 2 (tại Vin_max)</span>
+            </div>
+          </div>
+
+          <div class="note-box" id="op-summary-note" style="margin-top: var(--space-md);">
+            Đang tải phân tích chế độ hoạt động...
+          </div>
+        </section>
+
+        <!-- Section 4: Component Selection Cards -->
+        <section aria-label="Tính toán và lựa chọn linh kiện Buck">
+          <div class="section-head">
+            <h2 class="section-title"><strong>4.</strong> Tính toán &amp; lựa chọn linh kiện</h2>
+            <span class="mono-label">Inductor · Cin · Cout · FB</span>
+          </div>
+
+          <div class="card-grid">
+            <!-- Inductor L -->
+            <article class="comp-card">
+              <div class="section-head" style="margin-bottom: var(--space-xs);">
+                <h3 class="sub-title">Cuộn cảm (Inductor — L1)</h3>
+                <span class="status-badge status-ok" id="badge-l">OK</span>
+              </div>
+              <ul class="spec-list">
+                <li class="spec-row">
+                  <span class="spec-key">L tính toán (tại Vin_max)</span>
+                  <span class="spec-val" id="val-l-calc">9.41 µH</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Giá trị chuẩn đề xuất (L1)</span>
+                  <span class="spec-val is-highlight" id="val-l-std">10 µH</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Gợn dòng thực tế ΔI_L (Vin_max)</span>
+                  <span class="spec-val" id="val-dil-max">1.13 A (28.3%)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Gợn dòng thực tế ΔI_L (Vin_nom)</span>
+                  <span class="spec-val" id="val-dil-nom">0.83 A (20.8%)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Dòng đỉnh I_peak</span>
+                  <span class="spec-val" id="val-ipeak">4.57 A</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Dòng hiệu dụng I_rms</span>
+                  <span class="spec-val" id="val-irms">4.01 A</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Khuyến nghị I_sat (≥ 1.25 × I_peak)</span>
+                  <span class="spec-val is-highlight" id="val-isat">≥ 5.71 A</span>
+                </li>
+              </ul>
+              <div class="note-box" id="note-l">
+                Chọn cuộn cảm có I_rms định mức ≥ 4.01 A. Do ngưỡng dòng đáy I_valley của CJ92340 là 4.5 A, nên chọn I_sat &gt; 5.5 A để tránh bão hòa lõi khi quá tải/ngắn mạch.
+              </div>
+            </article>
+
+            <!-- Input Capacitor Cin -->
+            <article class="comp-card">
+              <div class="section-head" style="margin-bottom: var(--space-xs);">
+                <h3 class="sub-title">Tụ lọc đầu vào (C_in)</h3>
+                <span class="status-badge status-ok" id="badge-cin">MLCC X5R/X7R</span>
+              </div>
+              <ul class="spec-list">
+                <li class="spec-row">
+                  <span class="spec-key">I_Cin_rms (tại Vin_nom)</span>
+                  <span class="spec-val" id="val-icin-nom">1.97 A</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">I_Cin_rms xấu nhất (D → 0.5)</span>
+                  <span class="spec-val is-highlight" id="val-icin-worst">2.00 A</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">C_in tối thiểu (theo ΔV_in)</span>
+                  <span class="spec-val" id="val-cin-min">14.29 µF</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">C_in đề xuất (bù suy giảm DC Bias)</span>
+                  <span class="spec-val is-highlight" id="val-cin-rec">≥ 22 µF (2×10µF + 100nF)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Điện áp chịu đựng (≥ 1.5 × Vin_max)</span>
+                  <span class="spec-val is-highlight" id="val-cin-v">≥ 36 V (Chọn 50 V)</span>
+                </li>
+              </ul>
+              <div class="note-box" id="note-cin">
+                Dòng vào mạch Buck là dòng xung gián đoạn; tụ gốm MLCC (X5R/X7R) bị suy giảm 30%–50% dung lượng dưới áp DC cao (DC Bias). Đặt tụ sát chân VIN (Pin 2) và GND (Pin 7).
+              </div>
+            </article>
+
+            <!-- Output Capacitor Cout -->
+            <article class="comp-card">
+              <div class="section-head" style="margin-bottom: var(--space-xs);">
+                <h3 class="sub-title">Tụ lọc đầu ra (C_out)</h3>
+                <span class="status-badge status-ok" id="badge-cout">Low ESR</span>
+              </div>
+              <ul class="spec-list">
+                <li class="spec-row">
+                  <span class="spec-key">C_out tối thiểu (tụ gốm lý tưởng)</span>
+                  <span class="spec-val" id="val-cout-min">8.07 µF</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">ESR tối đa cho phép</span>
+                  <span class="spec-val" id="val-esr-max">44.2 mΩ</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">C_out thực tế (tính DC Bias ×2)</span>
+                  <span class="spec-val is-highlight" id="val-cout-rec">≥ 44 µF (2×22 µF)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Giới hạn tối đa khi Soft-start</span>
+                  <span class="spec-val" id="val-cout-ss">≤ 240 µF</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Điện áp định mức tụ ra</span>
+                  <span class="spec-val" id="val-cout-v">≥ 10 V (MLCC X5R/X7R)</span>
+                </li>
+              </ul>
+              <div class="note-box" id="note-cout">
+                Theo Mục 9.5, nếu C_out vượt quá giới hạn Soft-start (t_SS = 2.4 ms), áp ra có thể không đạt ngưỡng trước khi kết thúc khởi động mềm. Datasheet dùng 2×22 µF X5R/X7R (hoặc POSCAP nếu cần C lớn).
+              </div>
+            </article>
+
+            <!-- Feedback Divider & Aux -->
+            <article class="comp-card">
+              <div class="section-head" style="margin-bottom: var(--space-xs);">
+                <h3 class="sub-title">Hồi tiếp E96 (1%) &amp; Mạch phụ trợ</h3>
+                <span class="status-badge status-ok" id="badge-fb">Sai số &lt; 1%</span>
+              </div>
+              <ul class="spec-list">
+                <li class="spec-row">
+                  <span class="spec-key">R1 / R2 chuẩn E96 tối ưu</span>
+                  <span class="spec-val is-highlight" id="val-fb-pair">147 kΩ / 28.0 kΩ</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Vout thực tế / Sai số</span>
+                  <span class="spec-val" id="val-fb-actual">4.988 V (-0.25%)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Tham chiếu Datasheet Bảng 1</span>
+                  <span class="spec-val" id="val-fb-table1">169 kΩ / 32.4 kΩ (4.960 V)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Tụ Bootstrap C4 (BST–SW)</span>
+                  <span class="spec-val">100 nF (≥ 10 V X7R)</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Tụ Feed-forward C3 (// R1)</span>
+                  <span class="spec-val" id="val-cff">200 pF</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Điện trở kéo lên EN (R5 → VIN)</span>
+                  <span class="spec-val" id="val-ren">≥ 185 kΩ (Chọn 300 kΩ)</span>
+                </li>
+              </ul>
+              <div class="note-box" id="note-fb-alt">
+                Các cặp E96 thay thế: ...
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 5: Power Loss & Thermal Analysis -->
+        <section class="layer" aria-label="Phân tích tổn hao và tản nhiệt IC">
+          <div class="section-head">
+            <h2 class="section-title"><strong>5.</strong> Phân tích công suất tổn hao &amp; tản nhiệt IC</h2>
+            <span class="mono-label">Worst-case: Vin_max &amp; Iout_max</span>
+          </div>
+
+          <div class="thermal-layout">
+            <!-- Left: Loss Breakdown & Bar -->
+            <div class="panel-white" style="display: grid; gap: var(--space-sm);">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span class="mono-label">Tổng công suất IC cần tỏa nhiệt (P_diss)</span>
+                <span class="kpi-value" style="font-size: 1.75rem; color: var(--primary);" id="val-pdiss">1.41 W</span>
+              </div>
+
+              <div class="loss-bar-track" role="img" aria-label="Biểu đồ tỷ trọng tổn hao trên IC">
+                <div class="loss-seg seg-hs" id="bar-hs" style="width: 20%;"></div>
+                <div class="loss-seg seg-ls" id="bar-ls" style="width: 50%;"></div>
+                <div class="loss-seg seg-sw" id="bar-sw" style="width: 28%;"></div>
+                <div class="loss-seg seg-q"  id="bar-q"  style="width: 2%;"></div>
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch seg-hs"></span>Dẫn HS-FET</span>
+                <span class="legend-item"><span class="swatch seg-ls"></span>Dẫn LS-FET</span>
+                <span class="legend-item"><span class="swatch seg-sw"></span>Đóng cắt SW</span>
+                <span class="legend-item"><span class="swatch seg-q"></span>Tĩnh &amp; Gate</span>
+              </div>
+
+              <ul class="spec-list" style="margin-top: var(--space-xs);">
+                <li class="spec-row">
+                  <span class="spec-key">1. Tổn hao dẫn HS-FET (85 mΩ)</span>
+                  <span class="spec-val" id="val-phs">0.284 W</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">2. Tổn hao dẫn LS-FET (55 mΩ)</span>
+                  <span class="spec-val" id="val-pls">0.699 W</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">3. Tổn hao đóng cắt P_sw (Công thức chuẩn)</span>
+                  <span class="spec-val" id="val-psw">0.420 W</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">4. Tổn hao tĩnh &amp; kích cổng (I_Q = 185 µA)</span>
+                  <span class="spec-val" id="val-pq">0.015 W</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Hiệu suất ước tính tại Vin_max (chưa tính DCR)</span>
+                  <span class="spec-val is-highlight" id="val-eff-ic">93.4%</span>
+                </li>
+                <li class="spec-row">
+                  <span class="spec-key">Hiệu suất tại Vin_nom (gồm DCR cuộn cảm ~30 mΩ)</span>
+                  <span class="spec-val" id="val-eff-nom">91.2%</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Right: Junction Temp & 3-level Advisory -->
+            <div class="panel-white" style="display: grid; gap: var(--space-sm); align-content: start;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <div>
+                  <span class="mono-label">Nhiệt độ mối nối dự kiến (T_j)</span>
+                  <div class="kpi-value" id="val-tj-big">103.5 °C</div>
+                </div>
+                <div style="text-align: right;">
+                  <span class="mono-label">Biên độ dự phòng</span>
+                  <div class="op-val" id="val-tmargin">+46.5 °C</div>
+                </div>
+              </div>
+
+              <div class="thermal-meter-wrap">
+                <div class="thermal-track" aria-hidden="true">
+                  <div class="zone-green"></div>
+                  <div class="zone-amber"></div>
+                  <div class="zone-red"></div>
+                  <div class="thermal-marker" id="tj-marker" style="left: 65%;"></div>
+                </div>
+                <div class="thermal-ticks">
+                  <span>0°C</span>
+                  <span>85°C (An toàn)</span>
+                  <span>135°C (Cảnh báo)</span>
+                  <span>160°C (OTP)</span>
+                </div>
+              </div>
+
+              <div class="thermal-advisory level-yellow" id="thermal-advisory">
+                <div class="thermal-advisory-title" id="thermal-adv-title">MỨC VÀNG — CẢNH BÁO NÓNG</div>
+                <div id="thermal-adv-text" style="font-size: 0.875rem; line-height: 1.45;">
+                  T_j = 103.5 °C. Cần mở rộng vùng đồng (copper pour) tại chân SW/GND/EPAD và thêm mảng thermal via.
+                </div>
+              </div>
+
+              <span class="field-hint">
+                Tính theo R_θJA = 45 °C/W (bo DEMO 2 lớp 1oz đồng, 63×48 mm, Mục 7.4). T_Jmax = 150 °C; ngắt bảo vệ nhiệt OTP kích hoạt tại 160 °C (tự bật lại ở 130 °C).
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: BOM Summary & Quick Copy -->
+        <section class="panel-white" aria-label="Bảng danh mục linh kiện BOM">
+          <div class="section-head">
+            <h2 class="section-title"><strong>6.</strong> Bảng BOM linh kiện tóm tắt</h2>
+            <span class="mono-label">Sẵn sàng dán Excel / Altium</span>
+          </div>
+
+          <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" onclick="copyBomToClipboard()">Copy bảng BOM tóm tắt</button>
+              <button type="button" class="btn btn-secondary" onclick="downloadBomCsv()">Tải xuống BOM (.csv)</button>
+            </div>
+            <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="carbon-table" id="bom-table">
+              <thead>
+                <tr>
+                  <th>Ký hiệu</th>
+                  <th>Chức năng</th>
+                  <th>Giá trị chọn</th>
+                  <th>Định mức đề xuất</th>
+                  <th>Loại / Ghi chú Datasheet</th>
+                </tr>
+              </thead>
+              <tbody id="bom-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Accordion of Equations & Datasheet References -->
+        <section class="accordion-item" aria-label="Công thức và đối chiếu datasheet">
+          <button type="button" class="accordion-trigger" id="acc-btn" aria-expanded="false" aria-controls="acc-panel" onclick="toggleAccordion()">
+            <span><strong>7.</strong> Danh mục công thức tính toán &amp; trích dẫn Datasheet CJ92340</span>
+            <span class="accordion-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="accordion-panel" id="acc-panel">
+            <p class="field-hint" style="margin-top: 0;">
+              Các công thức dưới đây ưu tiên trích trực tiếp từ Datasheet CJ92340 (JSCJ). Các công thức phụ không có sẵn trong tài liệu được tính theo chuẩn mạch Buck và gắn nhãn <strong>(Công thức chuẩn)</strong>.
+            </p>
+            <div class="formula-grid">
+              <div class="formula-card">
+                <span class="mono-label">Chế độ hoạt động · (Công thức chuẩn)</span>
+                <div class="formula-math">D_min = V_out / V_in_max
+D_max_op = V_out / V_in_min
+t_on_min_actual = D_min / f_sw  (≥ 60 ns, Mục 7.5)
+t_off_actual = (1 - D_max_op) / f_sw  (≥ 150 ns, Mục 7.5)
+I_crit = ΔI_L / 2  (Ranh giới CCM/DCM)</div>
+              </div>
+
+              <div class="formula-card">
+                <span class="mono-label">Cuộn cảm L · Datasheet Mục 9.3</span>
+                <div class="formula-math">L = [V_out × (V_in - V_out)] / (V_in × ΔI_L × f_sw)
+I_peak = I_out_max + ΔI_L / 2
+I_rms = √(I_out_max² + ΔI_L² / 12)  (Công thức chuẩn)
+I_sat ≥ 1.25 × I_peak  (khuyến nghị &gt; I_valley 4.5 A)</div>
+              </div>
+
+              <div class="formula-card">
+                <span class="mono-label">Tụ đầu vào Cin · Datasheet Mục 9.4</span>
+                <div class="formula-math">I_Cin_rms = I_out × √[(V_out / V_in) × (1 - V_out / V_in)]
+C_in_min = [I_out / (f_sw × ΔV_in)] × (V_out / V_in) × (1 - V_out / V_in)
+Trường hợp xấu nhất tại V_in = 2 × V_out: I_Cin_rms = I_out / 2</div>
+              </div>
+
+              <div class="formula-card">
+                <span class="mono-label">Tụ đầu ra Cout · Datasheet Mục 9.5</span>
+                <div class="formula-math">ΔV_out = [V_out / (f_sw × L)] × (1 - V_out / V_in) × [R_ESR + 1 / (8 × f_sw × C_out)]
+C_out_min (gốm) = ΔI_L / (8 × f_sw × ΔV_out)
+C_out_max_SS = (I_limit_avg - I_out) × t_SS / V_out  (t_SS = 2.4 ms)</div>
+              </div>
+
+              <div class="formula-card">
+                <span class="mono-label">Cầu chia áp &amp; EN · Datasheet Mục 9.2 &amp; 8.3</span>
+                <div class="formula-math">V_out = V_FB × (R1 + R2) / R2   (V_FB = 0.798 V, R2 ∈ [2k, 100k])
+R_EN_pullup &gt; (V_in_max - 5.5 V) / 100 µA  (Mục 8.3)</div>
+              </div>
+
+              <div class="formula-card">
+                <span class="mono-label">Tổn hao &amp; Nhiệt · Mục 7.4, 7.5 &amp; (Công thức chuẩn)</span>
+                <div class="formula-math">P_cond_HS = D × (I_out² + ΔI_L² / 12) × R_DS(on)_HS  (85 mΩ)
+P_cond_LS = (1 - D) × (I_out² + ΔI_L² / 12) × R_DS(on)_LS  (55 mΩ)
+P_sw ≈ 0.5 × V_in_max × I_out × (t_r + t_f) × f_sw  (Công thức chuẩn, t_r+t_f ≈ 25 ns)
+P_Q ≈ V_in_max × I_Q + V_drv × Q_g × f_sw  (Công thức chuẩn, I_Q = 185 µA)
+T_j = T_a + (P_diss × R_θJA)  (R_θJA = 45 °C/W, Mục 7.4)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-note">
+      <span>Nguồn dữ liệu: Datasheet CJ92340 (JSCJ — Jiangsu Changjing Electronics Technology Co., Ltd.), ESOP8.</span>
+      <span>Các thông số thiết kế nên được kiểm chứng thực tế trên bo mạch trước khi sản xuất hàng loạt.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // ===== 1. CONSTANTS FROM CJ92340 DATASHEET =====
+    var IC = {
+      name: `CJ92340`,
+      pkg: `ESOP8`,
+      vinMin: 4.5,
+      vinMax: 30.0,
+      voutMin: 0.8,
+      voutMaxAbs: 25.0,
+      ioutMax: 4.0,
+      vref: 0.798,
+      fswDefaultKHz: 350,
+      tonMinNs: 60,
+      toffMinNs: 150,
+      dMaxPct: 98,
+      rdsHsOhm: 0.085,
+      rdsLsOhm: 0.055,
+      iqUa: 185,
+      iValleyLimit: 4.5,
+      tSsMs: 2.4,
+      rThetaJa: 45,
+      tJmax: 150,
+      tOtp: 160,
+      trPlusTfNs: 25, // Standard integrated 30V/4A MOSFET transition estimate (Công thức chuẩn)
+      qgNc: 8         // Standard integrated HS+LS total gate charge estimate (Công thức chuẩn)
+    };
+
+    var STD_INDUCTORS_UH = [0.47, 0.68, 1.0, 1.5, 2.2, 3.3, 4.7, 6.8, 10, 15, 22, 33, 47, 68, 100];
+
+    var E96_BASE = [
+      1.00, 1.02, 1.05, 1.07, 1.10, 1.13, 1.15, 1.18, 1.21, 1.24, 1.27, 1.30,
+      1.33, 1.37, 1.40, 1.43, 1.47, 1.50, 1.54, 1.58, 1.62, 1.65, 1.69, 1.74,
+      1.78, 1.82, 1.87, 1.91, 1.96, 2.00, 2.05, 2.10, 2.15, 2.21, 2.26, 2.32,
+      2.37, 2.43, 2.49, 2.55, 2.61, 2.67, 2.74, 2.80, 2.87, 2.94, 3.01, 3.09,
+      3.16, 3.24, 3.32, 3.40, 3.48, 3.57, 3.65, 3.74, 3.83, 3.92, 4.02, 4.12,
+      4.22, 4.32, 4.42, 4.53, 4.64, 4.75, 4.87, 4.99, 5.11, 5.23, 5.36, 5.49,
+      5.62, 5.76, 5.90, 6.04, 6.19, 6.34, 6.49, 6.65, 6.81, 6.98, 7.15, 7.32,
+      7.50, 7.68, 7.87, 8.06, 8.25, 8.45, 8.66, 8.87, 9.09, 9.31, 9.53, 9.76
+    ];
+
+    var DATASHEET_TABLE1 = [
+      { vout: 5.0, r1: 169, r2: 32.4, l: 10,  cout: 44, cff: `200 pF` },
+      { vout: 3.3, r1: 102, r2: 32.4, l: 4.7, cout: 44, cff: `100 pF` },
+      { vout: 2.5, r1: 119, r2: 56.0, l: 4.7, cout: 44, cff: `100 pF` },
+      { vout: 1.8, r1: 75,  r2: 56.0, l: 3.3, cout: 44, cff: `100 pF` },
+      { vout: 1.2, r1: 51,  r2: 100,  l: 2.2, cout: 44, cff: `100 pF` },
+      { vout: 1.0, r1: 25,  r2: 100,  l: 2.2, cout: 44, cff: `100 pF` },
+      { vout: 0.8, r1: 0,   r2: 100,  l: 2.2, cout: 44, cff: `NC` }
+    ];
+
+    var PRESETS = {
+      '5v':     { vinMin: 8,  vinNom: 12, vinMax: 24, vout: 5.0, iout: 4.0, fsw: 350, lockFsw: true, kind: 30, dvout: 50, dvin: 200, ta: 40 },
+      '3v3':    { vinMin: 6,  vinNom: 12, vinMax: 24, vout: 3.3, iout: 4.0, fsw: 350, lockFsw: true, kind: 30, dvout: 40, dvin: 200, ta: 40 },
+      '2v5':    { vinMin: 5,  vinNom: 12, vinMax: 24, vout: 2.5, iout: 4.0, fsw: 350, lockFsw: true, kind: 30, dvout: 35, dvin: 150, ta: 40 },
+      '1v8':    { vinMin: 5,  vinNom: 12, vinMax: 20, vout: 1.8, iout: 4.0, fsw: 350, lockFsw: true, kind: 30, dvout: 30, dvin: 150, ta: 40 },
+      '1v2':    { vinMin: 5,  vinNom: 12, vinMax: 16, vout: 1.2, iout: 4.0, fsw: 350, lockFsw: true, kind: 30, dvout: 25, dvin: 150, ta: 40 },
+      '0v8':    { vinMin: 4.5,vinNom: 12, vinMax: 12, vout: 0.8, iout: 4.0, fsw: 350, lockFsw: true, kind: 30, dvout: 20, dvin: 150, ta: 40 },
+      '24v_5v': { vinMin: 18, vinNom: 24, vinMax: 28, vout: 5.0, iout: 3.0, fsw: 350, lockFsw: true, kind: 30, dvout: 50, dvin: 250, ta: 50 }
+    };
+
+    var currentBomRows = [];
+    var activePresetKey = `5v`;
+
+    // ===== 2. UTILITY FUNCTIONS =====
+    function setText(id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function fmt(num, digits) {
+      if (!isFinite(num)) return `—`;
+      return Number(num).toFixed(digits);
+    }
+
+    function buildE96List(minKOhm, maxKOhm) {
+      var list = [];
+      var decades = [0.01, 0.1, 1, 10, 100, 1000];
+      for (var d = 0; d < decades.length; d++) {
+        for (var i = 0; i < E96_BASE.length; i++) {
+          var val = Number((E96_BASE[i] * decades[d]).toPrecision(3));
+          if (val >= minKOhm && val <= maxKOhm) {
+            list.push(val);
+          }
+        }
+      }
+      return list;
+    }
+
+    var E96_R2_LIST = buildE96List(2.0, 100.0);
+    var E96_R1_LIST = [0].concat(buildE96List(0.1, 2000.0));
+
+    function fmtResK(valK) {
+      if (valK === 0) return `0 Ω`;
+      if (valK < 1) return `${fmt(valK * 1000, 0)} Ω`;
+      if (valK < 10) return `${fmt(valK, 2)} kΩ`;
+      if (valK < 100) return `${fmt(valK, 1)} kΩ`;
+      if (valK < 1000) return `${fmt(valK, 0)} kΩ`;
+      return `${fmt(valK / 1000, 2)} MΩ`;
+    }
+
+    function solveE96Feedback(voutTarget) {
+      var results = [];
+      var targetRatio = voutTarget / IC.vref - 1;
+      if (targetRatio <= 0.005) {
+        return [{
+          r1: 0,
+          r2: 100,
+          vout: IC.vref,
+          errPct: ((IC.vref - voutTarget) / voutTarget) * 100
+        }];
+      }
+
+      for (var i = 0; i < E96_R2_LIST.length; i++) {
+        var r2 = E96_R2_LIST[i];
+        var r1Ideal = r2 * targetRatio;
+        // Binary search / linear scan around r1Ideal
+        var bestR1 = E96_R1_LIST[0];
+        var bestDiff = Infinity;
+        for (var j = 0; j < E96_R1_LIST.length; j++) {
+          var r1 = E96_R1_LIST[j];
+          var diff = Math.abs(r1 - r1Ideal);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestR1 = r1;
+          }
+        }
+        var vAct = IC.vref * (bestR1 + r2) / r2;
+        var errPct = ((vAct - voutTarget) / voutTarget) * 100;
+        results.push({
+          r1: bestR1,
+          r2: r2,
+          vout: vAct,
+          errPct: errPct,
+          absErr: Math.abs(errPct)
+        });
+      }
+
+      results.sort(function (a, b) {
+        if (Math.abs(a.absErr - b.absErr) > 0.01) return a.absErr - b.absErr;
+        // Tie-breaker: prefer R2 around 10k-56k for good noise immunity and low IQ loss
+        return Math.abs(a.r2 - 32.4) - Math.abs(b.r2 - 32.4);
+      });
+
+      // Deduplicate similar ratios
+      var unique = [];
+      var seen = {};
+      for (var k = 0; k < results.length; k++) {
+        var key = `${results[k].r1}_${results[k].r2}`;
+        if (!seen[key]) {
+          seen[key] = true;
+          unique.push(results[k]);
+        }
+        if (unique.length >= 4) break;
+      }
+      return unique;
+    }
+
+    function pickStandardInductor(lMinUh) {
+      if (!isFinite(lMinUh) || lMinUh <= 0) return STD_INDUCTORS_UH[0];
+      // Pick closest standard value, preferring >= 0.85 * lMinUh so ripple stays near target
+      var best = STD_INDUCTORS_UH[STD_INDUCTORS_UH.length - 1];
+      var bestDist = Infinity;
+      for (var i = 0; i < STD_INDUCTORS_UH.length; i++) {
+        var cand = STD_INDUCTORS_UH[i];
+        var dist = Math.abs(Math.log(cand / lMinUh));
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = cand;
+        }
+      }
+      return best;
+    }
+
+    function recommendCapVoltage(vMax, isOutput) {
+      var req = vMax * 1.5;
+      var ratings = isOutput ? [6.3, 10, 16, 25, 35, 50] : [16, 25, 35, 50, 63];
+      for (var i = 0; i < ratings.length; i++) {
+        if (ratings[i] >= req) return ratings[i];
+      }
+      return 63;
+    }
+
+    function pickRenStandard(rMinK) {
+      var list = [100, 150, 200, 220, 240, 270, 300, 330, 390, 470, 510];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] >= Math.max(rMinK, 200)) return list[i];
+      }
+      return 510;
+    }
+
+    // ===== 3. INPUT READING & STATE SYNC =====
+    function readInputs() {
+      function numVal(id, fallback) {
+        var el = document.getElementById(id);
+        if (!el) return fallback;
+        var v = parseFloat(el.value);
+        return isFinite(v) ? v : NaN;
+      }
+      var chk = document.getElementById(`chk-lock-fsw`);
+      return {
+        vinMin: numVal(`inp-vin-min`, 8),
+        vinNom: numVal(`inp-vin-nom`, 12),
+        vinMax: numVal(`inp-vin-max`, 24),
+        vout:   numVal(`inp-vout`, 5),
+        iout:   numVal(`inp-iout`, 4),
+        fsw:    numVal(`inp-fsw`, 350),
+        lockFsw: chk ? chk.checked : true,
+        kind:   numVal(`inp-kind`, 30),
+        dvout:  numVal(`inp-dvout`, 50),
+        dvin:   numVal(`inp-dvin`, 200),
+        ta:     numVal(`inp-ta`, 40)
+      };
+    }
+
+    function writeInputsToDom(p) {
+      function setVal(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.value = val;
+      }
+      setVal(`inp-vin-min`, p.vinMin);
+      setVal(`inp-vin-nom`, p.vinNom);
+      setVal(`inp-vin-max`, p.vinMax);
+      setVal(`inp-vout`, p.vout);
+      setVal(`inp-iout`, p.iout);
+      setVal(`inp-fsw`, p.fsw);
+      var chk = document.getElementById(`chk-lock-fsw`);
+      if (chk) chk.checked = !!p.lockFsw;
+      var fswEl = document.getElementById(`inp-fsw`);
+      if (fswEl) fswEl.disabled = !!p.lockFsw;
+      setVal(`inp-kind`, p.kind);
+      setVal(`sld-kind`, p.kind);
+      setVal(`inp-dvout`, p.dvout);
+      setVal(`inp-dvin`, p.dvin);
+      setVal(`inp-ta`, p.ta);
+      setVal(`sld-ta`, p.ta);
+    }
+
+    function updatePresetButtons(key) {
+      activePresetKey = key || ``;
+      var btns = document.querySelectorAll(`#preset-buttons .btn-preset`);
+      for (var i = 0; i < btns.length; i++) {
+        var k = btns[i].getAttribute(`data-preset`);
+        if (k === key) {
+          btns[i].classList.add(`is-active`);
+        } else {
+          btns[i].classList.remove(`is-active`);
+        }
+      }
+    }
+
+    async function persistState(p) {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            params: p,
+            preset: activePresetKey
+          });
+        }
+      } catch (e) {
+        // Ignore persistence errors in offline preview
+      }
+    }
+
+    // ===== 4. VALIDATION =====
+    function validateInputs(p) {
+      var errors = [];
+      var warnings = [];
+
+      function setFieldErr(inputId, errId, msg) {
+        var inp = document.getElementById(inputId);
+        var err = document.getElementById(errId);
+        if (inp) {
+          if (msg) inp.classList.add(`is-invalid`);
+          else inp.classList.remove(`is-invalid`);
+        }
+        if (err) {
+          err.textContent = msg || ``;
+          if (msg) err.classList.add(`is-visible`);
+          else err.classList.remove(`is-visible`);
+        }
+      }
+
+      setFieldErr(`inp-vin-min`, `err-vin-min`, ``);
+      setFieldErr(`inp-vin-nom`, `err-vin-nom`, ``);
+      setFieldErr(`inp-vin-max`, `err-vin-max`, ``);
+      setFieldErr(`inp-vout`, `err-vout`, ``);
+      setFieldErr(`inp-iout`, `err-iout`, ``);
+      setFieldErr(`inp-fsw`, `err-fsw`, ``);
+
+      if (!isFinite(p.vinMin) || !isFinite(p.vinNom) || !isFinite(p.vinMax) || !isFinite(p.vout) || !isFinite(p.iout) || !isFinite(p.fsw)) {
+        errors.push(`Vui lòng nhập đầy đủ giá trị số hợp lệ cho tất cả các ô thông số chính.`);
+        return { valid: false, errors: errors, warnings: warnings };
+      }
+
+      if (p.vinMin < IC.vinMin) {
+        var m1 = `Vin_min (${p.vinMin} V) thấp hơn dải hoạt động tối thiểu ${IC.vinMin} V của CJ92340.`;
+        errors.push(m1);
+        setFieldErr(`inp-vin-min`, `err-vin-min`, `< 4.5 V`);
+      }
+      if (p.vinMax > IC.vinMax) {
+        var m2 = `Vin_max (${p.vinMax} V) vượt quá điện áp khuyến nghị tối đa ${IC.vinMax} V (Abs Max 31 V).`;
+        errors.push(m2);
+        setFieldErr(`inp-vin-max`, `err-vin-max`, `> 30 V`);
+      }
+      if (p.vinMin > p.vinNom || p.vinNom > p.vinMax) {
+        var m3 = `Thứ tự điện áp vào không hợp lệ: phải thỏa mãn Vin_min ≤ Vin_nom ≤ Vin_max.`;
+        errors.push(m3);
+        if (p.vinMin > p.vinNom) setFieldErr(`inp-vin-min`, `err-vin-min`, `> Vin_nom`);
+        if (p.vinNom > p.vinMax) setFieldErr(`inp-vin-max`, `err-vin-max`, `< Vin_nom`);
+      }
+      if (p.vout < IC.voutMin) {
+        var m4 = `Vout (${p.vout} V) thấp hơn điện áp tham chiếu tối thiểu ${IC.voutMin} V (V_FB = 0.798 V).`;
+        errors.push(m4);
+        setFieldErr(`inp-vout`, `err-vout`, `< 0.8 V`);
+      }
+      if (p.vout > IC.voutMaxAbs) {
+        var m5 = `Vout (${p.vout} V) vượt giới hạn tối đa ${IC.voutMaxAbs} V của CJ92340 (Mục 7.2).`;
+        errors.push(m5);
+        setFieldErr(`inp-vout`, `err-vout`, `> 25 V`);
+      }
+      if (p.vout >= p.vinMin) {
+        var m6 = `Lỗi mạch hạ áp (Buck): Vout (${p.vout} V) phải nhỏ hơn Vin_min (${p.vinMin} V) để điều áp ổn định.`;
+        errors.push(m6);
+        setFieldErr(`inp-vout`, `err-vout`, `≥ Vin_min`);
+      } else if (p.vout > 0.98 * p.vinMin) {
+        var m7 = `Duty tại Vin_min (${fmt((p.vout / p.vinMin) * 100, 1)}%) vượt giới hạn D_max = 98% của IC.`;
+        errors.push(m7);
+        setFieldErr(`inp-vout`, `err-vout`, `> 0.98×Vin_min`);
+      }
+      if (p.iout <= 0 || p.iout > IC.ioutMax) {
+        var m8 = p.iout <= 0
+          ? `Dòng tải Iout_max phải lớn hơn 0 A.`
+          : `Iout_max (${p.iout} A) vượt quá dòng liên tục tối đa ${IC.ioutMax} A của CJ92340.`;
+        errors.push(m8);
+        setFieldErr(`inp-iout`, `err-iout`, p.iout <= 0 ? `≤ 0 A` : `> 4 A`);
+      }
+      if (p.fsw < 100 || p.fsw > 1000) {
+        errors.push(`Tần số f_sw ngoài phạm vi mô phỏng hợp lý (100–1000 kHz). Lưu ý CJ92340 cố định 350 kHz.`);
+        setFieldErr(`inp-fsw`, `err-fsw`, `Ngoài dải`);
+      } else if (!p.lockFsw && p.fsw !== 350) {
+        warnings.push(`Lưu ý: CJ92340 có tần số cố định nội 350 kHz (chỉ tự giảm tần số khi gần dropout theo Mục 8.9).`);
+      }
+      if (!isFinite(p.kind) || p.kind < 5 || p.kind > 80) {
+        warnings.push(`Hệ số gợn dòng K_ind nên nằm trong 20%–40% (tối đa 60% theo Mục 9.3).`);
+      }
+      if (!isFinite(p.dvout) || p.dvout <= 0) {
+        errors.push(`Độ gợn điện áp đầu ra ΔV_out phải lớn hơn 0 mV.`);
+      }
+
+      return {
+        valid: errors.length === 0,
+        errors: errors,
+        warnings: warnings
+      };
+    }
+
+    // ===== 5. CORE COMPUTATION & RENDERING =====
+    function recalculate() {
+      var p = readInputs();
+      var val = validateInputs(p);
+
+      var banner = document.getElementById(`validation-banner`);
+      var vTitle = document.getElementById(`validation-title`);
+      var vList = document.getElementById(`validation-list`);
+
+      if (banner && vTitle && vList) {
+        banner.classList.remove(`is-success`, `is-warning`, `is-error`);
+        if (!val.valid) {
+          banner.classList.add(`is-error`);
+          vTitle.textContent = `Phát hiện ${val.errors.length} lỗi thông số đầu vào — vui lòng hiệu chỉnh`;
+          vList.innerHTML = val.errors.concat(val.warnings).map(function (msg) {
+            return `<li>${msg}</li>`;
+          }).join(``);
+          vList.style.display = `block`;
+        } else if (val.warnings.length > 0) {
+          banner.classList.add(`is-warning`);
+          vTitle.textContent = `Thông số hợp lệ kèm lưu ý thiết kế`;
+          vList.innerHTML = val.warnings.map(function (msg) {
+            return `<li>${msg}</li>`;
+          }).join(``);
+          vList.style.display = `block`;
+        } else {
+          banner.classList.add(`is-success`);
+          vTitle.textContent = `Thông số hợp lệ theo giới hạn khuyến nghị CJ92340 (4.5–30 V, ≤ 4 A)`;
+          vList.innerHTML = ``;
+          vList.style.display = `none`;
+        }
+      }
+
+      // Guard math against invalid denominators so UI stays clean and responsive
+      var safeVinMin = Math.max(isFinite(p.vinMin) ? p.vinMin : 8, 0.9);
+      var safeVinNom = Math.max(isFinite(p.vinNom) ? p.vinNom : 12, safeVinMin);
+      var safeVinMax = Math.max(isFinite(p.vinMax) ? p.vinMax : 24, safeVinNom);
+      var safeVout   = Math.min(Math.max(isFinite(p.vout) ? p.vout : 5, 0.5), safeVinMin - 0.05);
+      if (safeVout <= 0) safeVout = 0.8;
+      var safeIout   = Math.max(isFinite(p.iout) ? p.iout : 4, 0.05);
+      var safeFswHz  = Math.max(isFinite(p.fsw) ? p.fsw : 350, 50) * 1000;
+      var safeKind   = Math.min(Math.max(isFinite(p.kind) ? p.kind : 30, 5), 80) / 100;
+      var safeDvoutV = Math.max(isFinite(p.dvout) ? p.dvout : 50, 1) / 1000;
+      var safeDvinV  = Math.max(isFinite(p.dvin) ? p.dvin : 200, 5) / 1000;
+      var safeTa     = isFinite(p.ta) ? p.ta : 40;
+
+      // --- A. Operating Check ---
+      var dMin = safeVout / safeVinMax;
+      var dNom = safeVout / safeVinNom;
+      var dMaxOp = safeVout / safeVinMin;
+      var tSwNs = 1e9 / safeFswHz;
+      var tOnActualNs = dMin * tSwNs;
+      var tOffActualNs = (1 - dMaxOp) * tSwNs;
+
+      var tonFail = tOnActualNs < IC.tonMinNs;
+      var dmaxFail = (dMaxOp * 100) > IC.dMaxPct;
+      var toffExtend = tOffActualNs < IC.toffMinNs;
+
+      setText(`op-dmin`, `${fmt(dMin * 100, 1)}%`);
+      setText(`op-ton-detail`, `t_on = ${fmt(tOnActualNs, 0)} ns ${tonFail ? `< 60 ns (Bỏ xung!)` : `≥ 60 ns (Đạt)`}`);
+      setText(`op-dnom`, `${fmt(dNom * 100, 1)}%`);
+      setText(`op-tsw-detail`, `T_sw = ${fmt(tSwNs, 0)} ns`);
+      setText(`op-dmax`, `${fmt(dMaxOp * 100, 1)}%`);
+      setText(`op-toff-detail`, `t_off = ${fmt(tOffActualNs, 0)} ns ${toffExtend ? `< 150 ns (Giãn f_sw)` : `≥ 150 ns (Đạt)`}`);
+
+      // --- B. Inductor L ---
+      var dIlTarget = safeKind * safeIout;
+      var lMinH = (safeVout * (safeVinMax - safeVout)) / (safeVinMax * dIlTarget * safeFswHz);
+      var lMinUh = lMinH * 1e6;
+      var lStdUh = pickStandardInductor(lMinUh);
+      var lStdH = lStdUh * 1e-6;
+
+      var dIlMax = (safeVout * (safeVinMax - safeVout)) / (safeVinMax * lStdH * safeFswHz);
+      var dIlNom = (safeVout * (safeVinNom - safeVout)) / (safeVinNom * lStdH * safeFswHz);
+      var iPeak = safeIout + dIlMax / 2;
+      var iRmsL = Math.sqrt(safeIout * safeIout + (dIlMax * dIlMax) / 12);
+      var iSatRec = 1.25 * iPeak;
+      var iCritMax = dIlMax / 2;
+      var iCritNom = dIlNom / 2;
+
+      setText(`op-icrit`, `${fmt(iCritMax, 2)} A`);
+      setText(`op-icrit-detail`, `I_crit(Vin_nom) = ${fmt(iCritNom, 2)} A (DCM/PFM khi tải nhỏ hơn)`);
+
+      var opNote = ``;
+      if (!val.valid) {
+        opNote = `Đang có lỗi thông số đầu vào; hãy khắc phục mục báo đỏ phía trên để đọc kết quả chính xác.`;
+      } else if (tonFail) {
+        opNote = `CẢNH BÁO t_on_min: Tại Vin_max = ${safeVinMax} V, thời gian bật t_on = ${fmt(tOnActualNs, 0)} ns nhỏ hơn giới hạn 60 ns của IC. CJ92340 sẽ chuyển sang bỏ xung (pulse-skipping), làm tăng gợn áp ra.`;
+      } else if (toffExtend) {
+        opNote = `Lưu ý Dropout (Mục 8.9): Tại Vin_min = ${safeVinMin} V, t_off = ${fmt(tOffActualNs, 0)} ns < 150 ns. CJ92340 sẽ tự động kích hoạt mạch kéo dài chu kỳ (giảm f_sw) để giữ D_max tới 98%. Tải < ${fmt(iCritMax, 2)} A chuyển sang chế độ PFM tiết kiệm điện.`;
+      } else {
+        opNote = `Chế độ hoạt động ổn định: t_on tại Vin_max đạt ${fmt(tOnActualNs, 0)} ns (≥ 60 ns), t_off tại Vin_min đạt ${fmt(tOffActualNs, 0)} ns (≥ 150 ns). Mạch chạy CCM khi tải > ${fmt(iCritMax, 2)} A và tự chuyển PFM/DCM ở tải nhẹ.`;
+      }
+      setText(`op-summary-note`, opNote);
+
+      setText(`val-l-calc`, `${fmt(lMinUh, 2)} µH`);
+      setText(`val-l-std`, `${lStdUh} µH`);
+      setText(`val-dil-max`, `${fmt(dIlMax, 2)} A (${fmt((dIlMax / safeIout) * 100, 1)}%)`);
+      setText(`val-dil-nom`, `${fmt(dIlNom, 2)} A (${fmt((dIlNom / safeIout) * 100, 1)}%)`);
+      setText(`val-ipeak`, `${fmt(iPeak, 2)} A`);
+      setText(`val-irms`, `${fmt(iRmsL, 2)} A`);
+      setText(`val-isat`, `≥ ${fmt(Math.max(iSatRec, 5.5), 2)} A`);
+
+      var lBadge = document.getElementById(`badge-l`);
+      if (lBadge) {
+        var dilPct = (dIlMax / safeIout) * 100;
+        lBadge.className = `status-badge ${dilPct > 60 ? `status-warn` : `status-ok`}`;
+        lBadge.textContent = dilPct > 60 ? `Gợn cao (${fmt(dilPct, 0)}%)` : `${lStdUh} µH chuẩn`;
+      }
+
+      var noteL = `Chọn cuộn cảm có I_rms ≥ ${fmt(iRmsL, 2)} A và I_sat ≥ 1.25 × I_peak = ${fmt(iSatRec, 2)} A.`;
+      if (iSatRec < IC.iValleyLimit + dIlMax / 2) {
+        noteL += ` Khuyến nghị an toàn: do ngưỡng dòng đáy I_valley của IC là 4.5 A, nên chọn I_sat > ${fmt(IC.iValleyLimit + dIlMax, 1)} A để không bão hòa khi ngắn mạch.`;
+      }
+      setText(`note-l`, noteL);
+
+      // --- C. Input Capacitor Cin ---
+      var iCinNom = safeIout * Math.sqrt(dNom * (1 - dNom));
+      // Worst case D in [dMin, dMaxOp] closest to 0.5
+      var dWorstCin = (dMin <= 0.5 && dMaxOp >= 0.5)
+        ? 0.5
+        : (Math.abs(dMin - 0.5) < Math.abs(dMaxOp - 0.5) ? dMin : dMaxOp);
+      var iCinWorst = safeIout * Math.sqrt(dWorstCin * (1 - dWorstCin));
+      var cInMinF = (safeIout / (safeFswHz * safeDvinV)) * dWorstCin * (1 - dWorstCin);
+      var cInMinUf = cInMinF * 1e6;
+      var cInRecUf = Math.max(22, Math.ceil(cInMinUf * 2)); // 2x factor for MLCC DC bias derating
+      var vCinRating = recommendCapVoltage(safeVinMax, false);
+
+      setText(`val-icin-nom`, `${fmt(iCinNom, 2)} A`);
+      setText(`val-icin-worst`, `${fmt(iCinWorst, 2)} A (D = ${fmt(dWorstCin * 100, 1)}%)`);
+      setText(`val-cin-min`, `${fmt(cInMinUf, 1)} µF`);
+      setText(`val-cin-rec`, `≥ ${cInRecUf} µF (tối thiểu 2×10µF + 100nF)`);
+      setText(`val-cin-v`, `≥ ${fmt(safeVinMax * 1.5, 1)} V (Chọn ${vCinRating} V)`);
+
+      // --- D. Output Capacitor Cout ---
+      var cOutMinF = dIlMax / (8 * safeFswHz * safeDvoutV);
+      var cOutMinUf = cOutMinF * 1e6;
+      var esrMaxMohm = (safeDvoutV / dIlMax) * 1000;
+      var cOutRecUf = Math.max(44, Math.ceil((cOutMinUf * 2) / 22) * 22);
+      var cOutSsMaxUf = ((IC.iValleyLimit - safeIout) * (IC.tSsMs * 1e-3) / safeVout) * 1e6;
+      var vCoutRating = recommendCapVoltage(safeVout, true);
+
+      setText(`val-cout-min`, `${fmt(cOutMinUf, 1)} µF`);
+      setText(`val-esr-max`, `${fmt(esrMaxMohm, 1)} mΩ`);
+      setText(`val-cout-rec`, `≥ ${cOutRecUf} µF (${Math.round(cOutRecUf / 22)}×22 µF MLCC)`);
+      setText(`val-cout-ss`, cOutSsMaxUf > 0 ? `≤ ${fmt(cOutSsMaxUf, 0)} µF (t_SS = 2.4 ms)` : `Kiểm tra Iout sát I_limit`);
+      setText(`val-cout-v`, `≥ ${fmt(safeVout * 1.5, 1)} V (Chọn ${vCoutRating} V X5R/X7R)`);
+
+      var coutBadge = document.getElementById(`badge-cout`);
+      if (coutBadge) {
+        var ssRisk = cOutSsMaxUf > 0 && cOutRecUf > cOutSsMaxUf;
+        coutBadge.className = `status-badge ${ssRisk ? `status-warn` : `status-ok`}`;
+        coutBadge.textContent = ssRisk ? `Sát ngưỡng SS` : `Low ESR`;
+      }
+
+      // --- E. Feedback Divider (R1, R2) & Aux ---
+      var fbSolutions = solveE96Feedback(safeVout);
+      var bestFb = fbSolutions[0];
+      var fbErrStr = `${bestFb.errPct >= 0 ? `+` : ``}${fmt(bestFb.errPct, 2)}%`;
+
+      setText(`val-fb-pair`, `${fmtResK(bestFb.r1)} / ${fmtResK(bestFb.r2)}`);
+      setText(`val-fb-actual`, `${fmt(bestFb.vout, 3)} V (${fbErrStr})`);
+
+      var fbBadge = document.getElementById(`badge-fb`);
+      if (fbBadge) {
+        fbBadge.className = `status-badge ${Math.abs(bestFb.errPct) > 1.5 ? `status-warn` : `status-ok`}`;
+        fbBadge.textContent = `Sai số ${fbErrStr}`;
+      }
+
+      // Check Table 1 match
+      var t1Match = null;
+      for (var t = 0; t < DATASHEET_TABLE1.length; t++) {
+        if (Math.abs(DATASHEET_TABLE1[t].vout - safeVout) < 0.05) {
+          t1Match = DATASHEET_TABLE1[t];
+          break;
+        }
+      }
+      if (t1Match) {
+        var vT1 = IC.vref * (t1Match.r1 + t1Match.r2) / t1Match.r2;
+        setText(`val-fb-table1`, `${fmtResK(t1Match.r1)} / ${fmtResK(t1Match.r2)} (${fmt(vT1, 3)} V)`);
+      } else {
+        setText(`val-fb-table1`, `Không có mốc ${fmt(safeVout, 2)} V trong Bảng 1`);
+      }
+
+      var cffStr = safeVout >= 4.5 ? `200 pF` : (safeVout >= 1.1 ? `100 pF` : `NC`);
+      setText(`val-cff`, cffStr);
+
+      var rEnMinK = Math.max(0, ((safeVinMax - 5.5) / 0.1)); // (Vin_max - 5.5V) / 100uA -> kOhm
+      var rEnRecK = pickRenStandard(rEnMinK);
+      setText(`val-ren`, `> ${fmt(rEnMinK, 0)} kΩ (Chọn ${rEnRecK} kΩ)`);
+
+      var altText = `Phương án E96 khác: ` + fbSolutions.slice(1, 4).map(function (s) {
+        return `${fmtResK(s.r1)} / ${fmtResK(s.r2)} (${fmt(s.vout, 3)} V)`;
+      }).join(` · `);
+      if (fbSolutions.length <= 1) {
+        altText = `Vout ≈ V_FB (0.798 V): nối trực tiếp FB qua R1 = 0 Ω và R2 = 100 kΩ theo Hình 9-6.`;
+      }
+      setText(`note-fb-alt`, altText);
+
+      // --- F. Power Loss & Thermal Analysis (Worst-case Vin_max, Iout_max) ---
+      var iRmsSq = safeIout * safeIout + (dIlMax * dIlMax) / 12;
+      var pCondHs = dMin * iRmsSq * IC.rdsHsOhm;
+      var pCondLs = (1 - dMin) * iRmsSq * IC.rdsLsOhm;
+      var pSw = 0.5 * safeVinMax * safeIout * (IC.trPlusTfNs * 1e-9) * safeFswHz;
+      var pQ = (safeVinMax * IC.iqUa * 1e-6) + (5.0 * (IC.qgNc * 1e-9) * safeFswHz);
+      var pDiss = pCondHs + pCondLs + pSw + pQ;
+
+      var pOut = safeVout * safeIout;
+      var effIc = (pOut / (pOut + pDiss)) * 100;
+
+      // Efficiency at Vin_nom including ~30 mOhm inductor DCR for realistic reference
+      var iRmsNomSq = safeIout * safeIout + (dIlNom * dIlNom) / 12;
+      var pIcNom = (dNom * iRmsNomSq * IC.rdsHsOhm) + ((1 - dNom) * iRmsNomSq * IC.rdsLsOhm)
+        + (0.5 * safeVinNom * safeIout * (IC.trPlusTfNs * 1e-9) * safeFswHz)
+        + (safeVinNom * IC.iqUa * 1e-6) + (5.0 * (IC.qgNc * 1e-9) * safeFswHz);
+      var pDcrNom = iRmsNomSq * 0.030;
+      var effNom = (pOut / (pOut + pIcNom + pDcrNom)) * 100;
+
+      var tJ = safeTa + (pDiss * IC.rThetaJa);
+      var tMargin = IC.tJmax - tJ;
+
+      setText(`val-pdiss`, `${fmt(pDiss, 2)} W`);
+      setText(`val-phs`, `${fmt(pCondHs, 3)} W`);
+      setText(`val-pls`, `${fmt(pCondLs, 3)} W`);
+      setText(`val-psw`, `${fmt(pSw, 3)} W`);
+      setText(`val-pq`, `${fmt(pQ, 3)} W`);
+      setText(`val-eff-ic`, `${fmt(effIc, 1)}%`);
+      setText(`val-eff-nom`, `${fmt(effNom, 1)}%`);
+
+      var barHs = document.getElementById(`bar-hs`);
+      var barLs = document.getElementById(`bar-ls`);
+      var barSw = document.getElementById(`bar-sw`);
+      var barQ  = document.getElementById(`bar-q`);
+      if (barHs && barLs && barSw && barQ && pDiss > 0) {
+        barHs.style.width = `${(pCondHs / pDiss) * 100}%`;
+        barLs.style.width = `${(pCondLs / pDiss) * 100}%`;
+        barSw.style.width = `${(pSw / pDiss) * 100}%`;
+        barQ.style.width  = `${(pQ / pDiss) * 100}%`;
+      }
+
+      setText(`val-tj-big`, `${fmt(tJ, 1)} °C`);
+      setText(`val-tmargin`, `${tMargin >= 0 ? `+` : ``}${fmt(tMargin, 1)} °C`);
+
+      var tjMarker = document.getElementById(`tj-marker`);
+      if (tjMarker) {
+        var pct = Math.min(Math.max((tJ / 160) * 100, 1), 99);
+        tjMarker.style.left = `${pct}%`;
+      }
+
+      var advBox = document.getElementById(`thermal-advisory`);
+      var advTitle = document.getElementById(`thermal-adv-title`);
+      var advText = document.getElementById(`thermal-adv-text`);
+      if (advBox && advTitle && advText) {
+        advBox.classList.remove(`level-green`, `level-yellow`, `level-red`);
+        if (tJ < 85) {
+          advBox.classList.add(`level-green`);
+          advTitle.textContent = `MỨC XANH (T_j < 85 °C) — NHIỆT ĐỘ AN TOÀN`;
+          advText.textContent = `T_j = ${fmt(tJ, 1)} °C, biên độ dự phòng ${fmt(tMargin, 1)} °C. Không cần tản nhiệt phụ; chỉ cần layout PCB tiêu chuẩn (hàn tốt Exposed Pad Pin 9 xuống GND).`;
+        } else if (tJ < IC.tJmax - 15) {
+          advBox.classList.add(`level-yellow`);
+          advTitle.textContent = `MỨC VÀNG (85 °C ≤ T_j < 135 °C) — CẢNH BÁO NÓNG`;
+          advText.textContent = `T_j = ${fmt(tJ, 1)} °C, còn dư ${fmt(tMargin, 1)} °C tới T_Jmax. Cần mở rộng vùng đồng (copper pour) tại chân SW/GND/EPAD và thêm mảng thermal via xuống lớp GND dưới theo Mục 10.`;
+        } else {
+          advBox.classList.add(`level-red`);
+          advTitle.textContent = `MỨC ĐỎ (T_j ≥ 135 °C) — NGUY CƠ QUÁ NHIỆT / NGẮT OTP`;
+          advText.textContent = `T_j = ${fmt(tJ, 1)} °C chạm ngưỡng nguy hiểm (OTP ngắt ở 160 °C). Bắt buộc gắn tản nhiệt rời (heatsink), tăng luồng gió cưỡng bức, giảm dòng tải hoặc đổi sang Buck Controller dùng MOSFET ngoài.`;
+        }
+      }
+
+      // --- G. Update Top KPI Verdict Tiles ---
+      if (!val.valid) {
+        setText(`kpi-status`, `LỖI THÔNG SỐ`);
+        setText(`kpi-status-sub`, `Kiểm tra thông báo lỗi phía trên`);
+      } else if (tonFail) {
+        setText(`kpi-status`, `BỎ XUNG t_on`);
+        setText(`kpi-status-sub`, `t_on = ${fmt(tOnActualNs, 0)} ns < 60 ns tại Vin_max`);
+      } else if (tJ >= IC.tJmax - 15) {
+        setText(`kpi-status`, `CẢNH BÁO NHIỆT`);
+        setText(`kpi-status-sub`, `T_j = ${fmt(tJ, 1)} °C (≥ 135 °C)`);
+      } else {
+        setText(`kpi-status`, `ĐẠT CHUẨN`);
+        setText(`kpi-status-sub`, `Duty ${fmt(dMin * 100, 1)}%–${fmt(dMaxOp * 100, 1)}% · CCM > ${fmt(iCritMax, 2)} A`);
+      }
+
+      setText(`kpi-inductor`, `${lStdUh} µH`);
+      setText(`kpi-inductor-sub`, `I_peak ${fmt(iPeak, 2)} A · I_sat ≥ ${fmt(Math.max(iSatRec, 5.5), 2)} A`);
+      setText(`kpi-fb`, `${fmtResK(bestFb.r1)} / ${fmtResK(bestFb.r2)}`);
+      setText(`kpi-fb-sub`, `Vout thực: ${fmt(bestFb.vout, 3)} V (${fbErrStr})`);
+      setText(`kpi-tj`, `${fmt(tJ, 1)} °C`);
+      setText(`kpi-tj-sub`, `P_diss: ${fmt(pDiss, 2)} W (T_a = ${safeTa} °C)`);
+
+      // --- H. Update Live SVG Schematic ---
+      setText(`svg-vin`, `VIN: ${fmt(safeVinNom, 1)}V (${fmt(safeVinMin, 1)}–${fmt(safeVinMax, 1)}V)`);
+      setText(`svg-vout`, `VOUT: ${fmt(bestFb.vout, 2)}V / ${fmt(safeIout, 1)}A`);
+      setText(`svg-l1`, `L1: ${lStdUh} µH`);
+      setText(`svg-cin`, `≥ ${cInRecUf}µF ${vCinRating}V`);
+      setText(`svg-cout`, `≥ ${cOutRecUf}µF ${vCoutRating}V`);
+      setText(`svg-r1`, `R1: ${fmtResK(bestFb.r1)}`);
+      setText(`svg-r2`, `R2: ${fmtResK(bestFb.r2)}`);
+      setText(`svg-cff`, `C3: ${cffStr}`);
+      setText(`svg-ren`, `${rEnRecK}kΩ`);
+      setText(`svg-cboot`, `C4: 100nF`);
+
+      // --- I. Build BOM Table ---
+      currentBomRows = [
+        {
+          ref: `U1`,
+          func: `IC Buck đồng bộ`,
+          val: `CJ92340-PBN`,
+          rating: `30 V, 4 A, 350 kHz`,
+          note: `ESOP8 (hàn Exposed Pad Pin 9 xuống GND qua mảng thermal via)`
+        },
+        {
+          ref: `L1`,
+          func: `Cuộn cảm công suất`,
+          val: `${lStdUh} µH`,
+          rating: `I_rms ≥ ${fmt(iRmsL, 2)} A, I_sat ≥ ${fmt(Math.max(iSatRec, 5.5), 2)} A`,
+          note: `Cuộn cảm bọc từ (shielded), DCR thấp (≤ 30 mΩ) để giảm tổn hao`
+        },
+        {
+          ref: `C1, C1A, C2_in`,
+          func: `Tụ lọc đầu vào C_in`,
+          val: `≥ ${cInRecUf} µF (2×10 µF + 100 nF)`,
+          rating: `≥ ${vCinRating} V, I_rms ≥ ${fmt(iCinWorst, 2)} A`,
+          note: `Gốm MLCC X5R/X7R đặt sát Pin 2 (VIN) và Pin 7 (GND)`
+        },
+        {
+          ref: `C2A, C2B`,
+          func: `Tụ lọc đầu ra C_out`,
+          val: `${cOutRecUf} µF (${Math.round(cOutRecUf / 22)}×22 µF)`,
+          rating: `≥ ${vCoutRating} V, ESR ≤ ${fmt(esrMaxMohm, 1)} mΩ`,
+          note: `MLCC X5R/X7R (giới hạn khởi động mềm ≤ ${cOutSsMaxUf > 0 ? fmt(cOutSsMaxUf, 0) : `240`} µF)`
+        },
+        {
+          ref: `C4`,
+          func: `Tụ Bootstrap (BST–SW)`,
+          val: `100 nF (0.1 µF)`,
+          rating: `≥ 10 V / 16 V, X7R`,
+          note: `Nối giữa Pin 1 (BST) và Pin 8 (SW), mắc nối tiếp R4 = 0 Ω`
+        },
+        {
+          ref: `R1`,
+          func: `Điện trở trên cầu FB`,
+          val: `${fmtResK(bestFb.r1)}`,
+          rating: `±1% (E96), 0603/0402`,
+          note: t1Match ? `Tối ưu E96 (Bảng 1 datasheet dùng ${fmtResK(t1Match.r1)})` : `Tối ưu E96 cho V_FB = 0.798 V`
+        },
+        {
+          ref: `R2`,
+          func: `Điện trở dưới cầu FB`,
+          val: `${fmtResK(bestFb.r2)}`,
+          rating: `±1% (E96), 0603/0402`,
+          note: t1Match ? `Tối ưu E96 (Bảng 1 datasheet dùng ${fmtResK(t1Match.r2)})` : `Khuyến nghị 2 kΩ – 100 kΩ (Mục 9.2)`
+        },
+        {
+          ref: `C3`,
+          func: `Tụ Feed-forward (// R1)`,
+          val: `${cffStr}`,
+          rating: `≥ 16 V, C0G/NP0`,
+          note: `Cải thiện đáp ứng quá độ tải (Mục 9.1)`
+        },
+        {
+          ref: `R5`,
+          func: `Điện trở kéo lên EN`,
+          val: `${rEnRecK} kΩ`,
+          rating: `±5%, 0603`,
+          note: `Giới hạn dòng Zener EN < 100 µA ở Vin_max (tối thiểu > ${fmt(rEnMinK, 0)} kΩ)`
+        }
+      ];
+
+      var tbody = document.getElementById(`bom-tbody`);
+      if (tbody) {
+        tbody.innerHTML = currentBomRows.map(function (row) {
+          return `<tr>`
+            + `<td class="code-cell">${row.ref}</td>`
+            + `<td>${row.func}</td>`
+            + `<td class="code-cell">${row.val}</td>`
+            + `<td>${row.rating}</td>`
+            + `<td>${row.note}</td>`
+            + `</tr>`;
+        }).join(``);
+      }
+    }
+
+    // ===== 6. EVENT HANDLERS (Hoisted function declarations) =====
+    function onParamInput() {
+      updatePresetButtons(``);
+      recalculate();
+      persistState(readInputs());
+    }
+
+    function syncKindFromSlider(val) {
+      var inp = document.getElementById(`inp-kind`);
+      if (inp) inp.value = val;
+      onParamInput();
+    }
+
+    function syncKindFromNumber(val) {
+      var sld = document.getElementById(`sld-kind`);
+      if (sld) sld.value = val;
+      onParamInput();
+    }
+
+    function syncTaFromSlider(val) {
+      var inp = document.getElementById(`inp-ta`);
+      if (inp) inp.value = val;
+      onParamInput();
+    }
+
+    function syncTaFromNumber(val) {
+      var sld = document.getElementById(`sld-ta`);
+      if (sld) sld.value = val;
+      onParamInput();
+    }
+
+    function toggleFswLock() {
+      var chk = document.getElementById(`chk-lock-fsw`);
+      var fswEl = document.getElementById(`inp-fsw`);
+      if (chk && fswEl) {
+        if (chk.checked) {
+          fswEl.value = IC.fswDefaultKHz;
+          fswEl.disabled = true;
+        } else {
+          fswEl.disabled = false;
+        }
+      }
+      onParamInput();
+    }
+
+    function applyPreset(key) {
+      var preset = PRESETS[key];
+      if (!preset) return;
+      writeInputsToDom(preset);
+      updatePresetButtons(key);
+      recalculate();
+      persistState(readInputs());
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để khôi phục`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Khôi phục mặc định`;
+          }
+        }, 3000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Khôi phục mặc định`;
+      applyPreset(`5v`);
+    }
+
+    function toggleAccordion() {
+      var btn = document.getElementById(`acc-btn`);
+      var panel = document.getElementById(`acc-panel`);
+      if (!btn || !panel) return;
+      var expanded = btn.getAttribute(`aria-expanded`) === `true`;
+      btn.setAttribute(`aria-expanded`, expanded ? `false` : `true`);
+      if (expanded) {
+        panel.classList.remove(`is-open`);
+      } else {
+        panel.classList.add(`is-open`);
+      }
+    }
+
+    function buildBomTsv() {
+      var lines = [`Ký hiệu\tChức năng\tGiá trị chọn\tĐịnh mức đề xuất\tGhi chú Datasheet`];
+      for (var i = 0; i < currentBomRows.length; i++) {
+        var r = currentBomRows[i];
+        lines.push(`${r.ref}\t${r.func}\t${r.val}\t${r.rating}\t${r.note}`);
+      }
+      return lines.join(`\n`);
+    }
+
+    function buildBomCsv() {
+      function csvCell(s) {
+        return `"${String(s).replace(/"/g, `""`)}"`;
+      }
+      var lines = [`Ky hieu,Chuc nang,Gia tri chon,Dinh muc de xuat,Ghi chu Datasheet`];
+      for (var i = 0; i < currentBomRows.length; i++) {
+        var r = currentBomRows[i];
+        lines.push([r.ref, r.func, r.val, r.rating, r.note].map(csvCell).join(`,`));
+      }
+      return `\uFEFF` + lines.join(`\n`);
+    }
+
+    function showCopyFeedback(msg) {
+      var el = document.getElementById(`copy-feedback`);
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(function () {
+        if (el.textContent === msg) el.textContent = ``;
+      }, 3500);
+    }
+
+    function copyBomToClipboard() {
+      var tsv = buildBomTsv();
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(tsv).then(function () {
+          showCopyFeedback(`Đã sao chép bảng BOM (${currentBomRows.length} mục) — sẵn sàng dán vào Excel / Altium.`);
+        }).catch(function () {
+          fallbackCopy(tsv);
+        });
+      } else {
+        fallbackCopy(tsv);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.style.position = `fixed`;
+      ta.style.left = `-9999px`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        showCopyFeedback(`Đã sao chép bảng BOM (${currentBomRows.length} mục) vào bộ nhớ tạm.`);
+      } catch (e) {
+        showCopyFeedback(`Không thể truy cập clipboard tự động; hãy chọn trực tiếp bảng BOM bên dưới.`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadBomCsv() {
+      var csv = buildBomCsv();
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `CJ92340_BOM.csv`
+        });
+        showCopyFeedback(`Đã xuất tệp CJ92340_BOM.csv.`);
+      } else {
+        var blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement(`a`);
+        a.href = url;
+        a.download = `CJ92340_BOM.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showCopyFeedback(`Đã tải xuống tệp CJ92340_BOM.csv.`);
+      }
+    }
+
+    // ===== 7. INITIALIZATION =====
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.params) {
+            writeInputsToDom(saved.params);
+            updatePresetButtons(saved.preset || ``);
+          }
+        }
+      } catch (e) {
+        // Fallback to default preset
+      }
+
+      recalculate();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

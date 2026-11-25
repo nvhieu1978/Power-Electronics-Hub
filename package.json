@@ -1,0 +1,16 @@
+{
+  "name": "power-electronics-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cổng thông tin và công cụ tính toán Điện tử Công suất",
+  "scripts": {
+    "sync": "node scripts/sync-topics.mjs",
+    "docs:dev": "npm run sync && vitepress dev docs",
+    "docs:build": "npm run sync && vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.5.0"
+  }
+}
