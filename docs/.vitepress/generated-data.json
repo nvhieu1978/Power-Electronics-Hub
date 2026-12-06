@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-25T06:24:49.418Z",
-  "totalArticles": 3,
+  "generatedAt": "2026-12-06T22:56:48.460Z",
+  "totalArticles": 4,
   "topics": [
     {
       "id": "01-linear-power",
@@ -89,6 +89,25 @@
             "Sơ đồ phân rã cấu trúc Module & Đặc tính vật liệu nền DBC"
           ],
           "updatedAt": "2026-11-23"
+        },
+        {
+          "title": "Kiểm thử sau đóng gói chip công suất IGBT, SiC MOSFET & Si MOSFET",
+          "description": "Đo kiểm ở mức wafer chỉ xác nhận bán dẫn trần; công đoạn kiểm thử sau đóng gói (Final Test & Qualification) trên IGBT, SiC MOSFET và Si MOSFET mới phát hiện lỗ rỗng mối hàn, suy ha...",
+          "link": "/topics/03-power-semi/kiem-thu-sau-dong-goi-chip-cong-suat-igbt-sic-mosfet-si-mosfet",
+          "publicUrl": "/topics/03-power-semi/Ki%E1%BB%83m%20th%E1%BB%AD%20sau%20%C4%91%C3%B3ng%20g%C3%B3i_igbt_sic_mosfet_si_mosfet.html",
+          "filename": "Kiểm thử sau đóng gói_igbt_sic_mosfet_si_mosfet.html",
+          "sizeKB": 2586,
+          "typeKey": "article",
+          "typeLabel": "Phân tích kỹ thuật",
+          "headings": [
+            "Kiểm thử sau đóng gói quyết định độ tin cậy và giới hạn vận hành thực của linh kiện công suất",
+            "Vì sao đo ở mức wafer không thể thay thế kiểm thử sau đóng gói",
+            "Kiểm thử thành phẩm 100% (Production Final Test / ATE)",
+            "Kiểm thử đặc tính & độ tin cậy (Characterization & Qualification)",
+            "Phép thử tĩnh: Cách xây dựng bài đo điện áp tối đa ( V max ) và dòng rò",
+            "Đo dòng tối đa ( I D,max , I C,max ) và các phép thử phá hủy chịu tải"
+          ],
+          "updatedAt": "2026-12-06"
         }
       ]
     },
@@ -143,6 +162,10 @@
         {
           "text": "Bán Dẫn Công Suất — Vật Lý, Đóng Gói, Độ Tin Cậy & Ứng Dụng",
           "link": "/topics/03-power-semi/ban-dan-cong-suat-vat-ly-dong-goi-do-tin-cay-ung-dung"
+        },
+        {
+          "text": "Kiểm thử sau đóng gói chip công suất IGBT, SiC MOSFET & Si MOSFET",
+          "link": "/topics/03-power-semi/kiem-thu-sau-dong-goi-chip-cong-suat-igbt-sic-mosfet-si-mosfet"
         }
       ]
     },
